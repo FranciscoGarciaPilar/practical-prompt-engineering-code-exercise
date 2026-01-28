@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metadata System Demo</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #1e1e2e;
+            color: #e0e0e0;
+        }
+        h1 { color: #00d4ff; }
+        h2 { color: #ffc107; margin-top: 30px; }
+        .example {
+            background: rgba(45, 45, 68, 0.8);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .code {
+            background: #2d2d44;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        .output {
+            background: #1a1a2e;
+            padding: 15px;
+            border-left: 4px solid #00d4ff;
+            margin-top: 10px;
+        }
+        .success { color: #4caf50; }
+        .warning { color: #ffc107; }
+        .error { color: #f44336; }
+        button {
+            background: rgba(0, 212, 255, 0.2);
+            border: 1px solid #00d4ff;
+            color: #00d4ff;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: rgba(0, 212, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <h1>🎯 Metadata Tracking System Demo</h1>
+    <p>This demo shows how the metadata tracking system works for the Prompt Journal application.</p>
+
+    <div class="example">
+        <h2>📝 Test 1: Create Metadata</h2>
+        <button onclick="test1()">Run Test 1</button>
+        <div class="code">trackModel('GPT-4', 'Write a comprehensive guide about machine learning and its applications in modern software development.')</div>
+        <div id="output1" class="output"></div>
+    </div>
+
+    <div class="example">
+        <h2>🔄 Test 2: Update Timestamps</h2>
+        <button onclick="test2()">Run Test 2</button>
+        <div class="code">updateTimestamps(metadata)</div>
+        <div id="output2" class="output"></div>
+    </div>
+
+    <div class="example">
+        <h2>📊 Test 3: Token Estimation</h2>
+        <button onclick="test3()">Run Test 3</button>
+        <div class="code">
+Short text: "Hello world"<br>
+Medium text: ~1200 words<br>
+Long text: ~6000 words
+        </div>
+        <div id="output3" class="output"></div>
+    </div>
+
+    <div class="example">
+        <h2>⚠️ Test 4: Validation Tests</h2>
+        <button onclick="test4()">Run Test 4</button>
+        <div class="code">
+trackModel('', 'content') // Empty model name<br>
+trackModel('a'.repeat(101), 'content') // Too long<br>
+updateTimestamps({ createdAt: 'invalid' }) // Invalid date
+        </div>
+        <div id="output4" class="output"></div>
+    </div>
+
+    <div class="example">
+        <h2>🎨 Test 5: Visual Display</h2>
+        <button onclick="test5()">Run Test 5</button>
+        <div id="output5" class="output"></div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        function test1() {
+            const output = document.getElementById('output1');
+            try {
+                const metadata = trackModel('GPT-4', 'Write a comprehensive guide about machine learning and its applications in modern software development.');
+                output.innerHTML = `
+                    <div class="success">✓ Metadata created successfully!</div>
+                    <pre>${JSON.stringify(metadata, null, 2)}</pre>
+                `;
+            } catch (e) {
+                output.innerHTML = `<div class="error">✗ Error: ${e.message}</div>`;
+            }
+        }
+
+        function test2() {
+            const output = document.getElementById('output2');
+            try {
+                const metadata = trackModel('Claude 3.5 Sonnet', 'Test content');
+                setTimeout(() => {
+                    const updated = updateTimestamps(metadata);
+                    output.innerHTML = `
+                        <div class="success">✓ Timestamps updated!</div>
+                        <div><strong>Original:</strong></div>
+                        <pre>createdAt: ${metadata.createdAt}
+updatedAt: ${metadata.updatedAt}</pre>
+                        <div><strong>Updated:</strong></div>
+                        <pre>createdAt: ${updated.createdAt}
+updatedAt: ${updated.updatedAt}</pre>
+                        <div class="success">✓ updatedAt >= createdAt: ${new Date(updated.updatedAt) >= new Date(updated.createdAt)}</div>
+                    `;
+                }, 100);
+            } catch (e) {
+                output.innerHTML = `<div class="error">✗ Error: ${e.message}</div>`;
+            }
+        }
+
+        function test3() {
+            const output = document.getElementById('output3');
+            try {
+                const short = estimateTokens('Hello world', false);
+                const medium = estimateTokens('Lorem ipsum dolor sit amet, '.repeat(100), false);
+                const long = estimateTokens('Lorem ipsum dolor sit amet, '.repeat(500), false);
+                
+                output.innerHTML = `
+                    <div class="success">✓ Token estimation complete!</div>
+                    <div><strong>Short text:</strong></div>
+                    <pre>Min: ${short.min}, Max: ${short.max}, Confidence: ${short.confidence}</pre>
+                    <div><strong>Medium text:</strong></div>
+                    <pre>Min: ${medium.min}, Max: ${medium.max}, Confidence: ${medium.confidence}</pre>
+                    <div><strong>Long text:</strong></div>
+                    <pre>Min: ${long.min}, Max: ${long.max}, Confidence: ${long.confidence}</pre>
+                `;
+            } catch (e) {
+                output.innerHTML = `<div class="error">✗ Error: ${e.message}</div>`;
+            }
+        }
+
+        function test4() {
+            const output = document.getElementById('output4');
+            let results = [];
+            
+            // Test 1: Empty model name
+            try {
+                trackModel('', 'content');
+                results.push('<div class="error">✗ Should have rejected empty model name</div>');
+            } catch (e) {
+                results.push(`<div class="success">✓ Correctly rejected empty model name</div><pre>${e.message}</pre>`);
+            }
+            
+            // Test 2: Model name too long
+            try {
+                trackModel('a'.repeat(101), 'content');
+                results.push('<div class="error">✗ Should have rejected long model name</div>');
+            } catch (e) {
+                results.push(`<div class="success">✓ Correctly rejected long model name</div><pre>${e.message}</pre>`);
+            }
+            
+            // Test 3: Invalid date
+            try {
+                updateTimestamps({ createdAt: 'invalid' });
+                results.push('<div class="error">✗ Should have rejected invalid date</div>');
+            } catch (e) {
+                results.push(`<div class="success">✓ Correctly rejected invalid date</div><pre>${e.message}</pre>`);
+            }
+            
+            output.innerHTML = results.join('<br>');
+        }
+
+        function test5() {
+            const output = document.getElementById('output5');
+            const metadata = trackModel('GPT-4', 'Write a detailed guide about prompt engineering');
+            const html = createMetadataHtml(metadata);
+            output.innerHTML = `
+                <div class="success">✓ Visual display generated!</div>
+                <div>Here's how metadata appears in a prompt card:</div>
+                ${html}
+            `;
+        }
+    </script>
+</body>
+</html>

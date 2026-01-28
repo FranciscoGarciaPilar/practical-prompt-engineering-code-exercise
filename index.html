@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt Library</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Prompt Library</h1>
+            <p class="subtitle">Save and manage your favorite prompts</p>
+        </header>
+
+        <div class="controls-bar">
+            <div class="export-import-controls">
+                <button id="exportBtn" class="btn btn-export" title="Export all prompts and metadata">📥 Export</button>
+                <label for="importFile" class="btn btn-import" title="Import prompts from a backup file">📤 Import</label>
+                <input type="file" id="importFile" accept=".json" style="display: none;">
+                <button id="statsBtn" class="btn btn-stats" title="View export statistics">📊 Stats</button>
+            </div>
+        </div>
+
+        <main>
+
+            <!-- Form Section -->
+            <section class="form-section">
+                <form id="promptForm">
+                    <div class="form-group">
+                        <label for="promptTitle">Prompt Title</label>
+                        <input 
+                            type="text" 
+                            id="promptTitle" 
+                            placeholder="Enter prompt title..." 
+                            required
+                        >
+                    </div>
+                    <div class="form-group">
+                        <label for="modelName">Model Name</label>
+                        <input 
+                            type="text" 
+                            id="modelName" 
+                            placeholder="e.g., GPT-4, Claude 3.5 Sonnet..." 
+                            maxlength="100"
+                            required
+                        >
+                    </div>
+                    <div class="form-group">
+                        <label for="promptContent">Prompt Content</label>
+                        <textarea 
+                            id="promptContent" 
+                            placeholder="Enter prompt content..." 
+                            rows="6"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Save Prompt</button>
+                </form>
+            </section>
+
+            <!-- Prompts Display Section -->
+            <section class="prompts-section">
+                <h2>Saved Prompts</h2>
+                <div id="promptsContainer" class="prompts-grid">
+                    <p class="empty-state">No prompts saved yet. Create one above!</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
